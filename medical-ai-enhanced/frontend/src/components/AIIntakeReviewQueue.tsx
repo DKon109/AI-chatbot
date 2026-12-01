@@ -42,7 +42,9 @@ const AIIntakeReviewQueue: React.FC = () => {
       setItems(response.data);
       setNotes(Object.fromEntries(response.data.map((item: ReviewItem) => [item.id, item.clinician_notes || ''])));
     } catch (requestError: any) {
-      setError(requestError?.response?.data?.error || requestError.message || 'Could not load intake drafts.');
+      setError(requestError?.response?.status === 429
+        ? 'Too many requests. Wait briefly, then select Refresh.'
+        : 'Could not load intake drafts. Select Refresh to try again.');
     } finally {
       setIsLoading(false);
     }
@@ -75,10 +77,9 @@ const AIIntakeReviewQueue: React.FC = () => {
       </header>
 
       {error && <div className="review-error" role="alert">{error}</div>}
-      {isLoading ? (
-        <div className="review-empty">Loading intake drafts…</div>
-      ) : items.length === 0 ? (
-        <div className="review-empty">No intake drafts yet. Submit a fictional example from the Patient Portal first.</div>
+      {isLoading && <div className="review-empty" role="status">Loading intake drafts…</div>}
+      {items.length === 0 ? (
+        !isLoading && !error && <div className="review-empty">No intake drafts yet. Submit a fictional example from the Patient Portal first.</div>
       ) : (
         <div className="review-list">
           {items.map((item) => (

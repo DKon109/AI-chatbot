@@ -126,7 +126,7 @@ const HomePage: React.FC = () => {
               {apiStatus === 'ready' ? (
                 <><CheckCircle2 size={17} /> Interactive demo ready</>
               ) : apiStatus === 'waking' ? (
-                <><LoaderCircle className="status-spinner" size={17} /> Preparing the free interactive demo in the background (up to 60 seconds)</>
+                <><LoaderCircle className="status-spinner" size={17} /> Connecting to the interactive demo…</>
               ) : (
                 <>The interface is ready. If login is slow, retry in a moment.</>
               )}

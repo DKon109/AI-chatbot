@@ -72,12 +72,20 @@ class ApiService {
   }
 
   async login(email: string, password: string, userType: 'patient' | 'doctor'): Promise<AuthResponse> {
-    const response: AxiosResponse<AuthResponse> = await this.api.post('/auth/login', {
-      email,
-      password,
-      userType,
-    });
-    return response.data;
+    const credentials = { email, password, userType };
+    try {
+      const response = await this.api.post<AuthResponse>('/auth/login', credentials);
+      return response.data;
+    } catch (error) {
+      if (!axios.isAxiosError(error) || axios.isCancel(error)) throw error;
+      const status = error.response?.status;
+      if (status && ![502, 503, 504].includes(status)) throw error;
+
+      // A request can fail while the hosting proxy is still waking the API.
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 1500));
+      const response = await this.api.post<AuthResponse>('/auth/login', credentials, { timeout: 25000 });
+      return response.data;
+    }
   }
 
   async getProfile(): Promise<{ success: boolean; data: User }> {
@@ -324,7 +332,7 @@ class ApiService {
   }
 
   async getAIIntakeReviews() {
-    const response: AxiosResponse<any> = await this.api.get('/doctor/intake-reviews');
+    const response: AxiosResponse<any> = await this.api.get('/doctor/intake-reviews', { timeout: 12000 });
     return response.data;
   }
 

@@ -54,10 +54,13 @@ const AuthModal: React.FC<AuthModalProps> = ({ mode, userType, onClose }) => {
       navigate(redirectPath);
     } catch (err: any) {
       console.error('Auth error:', err);
-      const isNetworkDelay = err.isAxiosError && (!err.response || err.code === 'ECONNABORTED');
-      setError(isNetworkDelay
-        ? 'The free demo API is still starting. Please wait a moment and try again.'
-        : (err.response?.data?.message || err.message || 'An error occurred'));
+      const status = err.response?.status;
+      if (err.isAxiosError && (!status || status >= 500)) {
+        setError('The demo server could not complete your request. Check your connection and try again.');
+      } else {
+        const message = err.response?.data?.error || err.response?.data?.message;
+        setError(typeof message === 'string' ? message : (err.message || 'An error occurred'));
+      }
     } finally {
       window.clearTimeout(coldStartTimer);
       setIsLoading(false);
@@ -163,8 +166,8 @@ const AuthModal: React.FC<AuthModalProps> = ({ mode, userType, onClose }) => {
           <div className="auth-wake-notice" role="status" aria-live="polite">
             <LoaderCircle size={18} />
             <div>
-              <strong>Starting the free demo API…</strong>
-              <span>The first login after inactivity can take up to 60 seconds. Please keep this window open.</span>
+              <strong>{mode === 'login' ? 'Signing in…' : 'Creating your account…'}</strong>
+              <span>The demo server can take longer to respond after inactivity.</span>
             </div>
           </div>
         )}
@@ -182,7 +185,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ mode, userType, onClose }) => {
               Portfolio demo using fictional data
             </p>
             <p style={{ color: '#64748b', fontSize: '0.78rem', margin: '0 0 0.35rem' }}>
-              The page loads instantly; the free API may need up to 60 seconds for the first login.
+              The first sign-in after inactivity can take longer while the demo server starts.
             </p>
             <button
               type="button"
