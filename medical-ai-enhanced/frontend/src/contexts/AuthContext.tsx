@@ -35,8 +35,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             ApiService.removeAuthToken();
           }
         }
-      } catch (error) {
-        console.error('Auth initialization error:', error);
+      } catch {
         ApiService.removeAuthToken();
       } finally {
         setIsLoading(false);
@@ -47,34 +46,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const login = async (email: string, password: string, userType: 'patient' | 'doctor') => {
-    try {
-      const response = await ApiService.login(email, password, userType);
-      if (response.success) {
-        ApiService.setAuthToken(response.data.token);
-        setUser(response.data.user);
-        localStorage.setItem('user', JSON.stringify(response.data.user));
-      } else {
-        throw new Error(response.message || 'Login failed');
-      }
-    } catch (error) {
-      console.error('Login error:', error);
-      throw error;
+    const response = await ApiService.login(email, password, userType);
+    if (response.success) {
+      ApiService.setAuthToken(response.data.token);
+      setUser(response.data.user);
+      localStorage.setItem('user', JSON.stringify(response.data.user));
+    } else {
+      throw new Error(response.message || 'Login failed');
     }
   };
 
   const register = async (email: string, password: string, userType: 'patient' | 'doctor', name?: string) => {
-    try {
-      const response = await ApiService.register(email, password, userType, name);
-      if (response.success) {
-        ApiService.setAuthToken(response.data.token);
-        setUser(response.data.user);
-        localStorage.setItem('user', JSON.stringify(response.data.user));
-      } else {
-        throw new Error(response.message || 'Registration failed');
-      }
-    } catch (error) {
-      console.error('Registration error:', error);
-      throw error;
+    const response = await ApiService.register(email, password, userType, name);
+    if (response.success) {
+      ApiService.setAuthToken(response.data.token);
+      setUser(response.data.user);
+      localStorage.setItem('user', JSON.stringify(response.data.user));
+    } else {
+      throw new Error(response.message || 'Registration failed');
     }
   };
 

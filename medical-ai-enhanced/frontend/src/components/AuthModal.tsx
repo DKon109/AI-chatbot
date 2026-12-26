@@ -34,18 +34,11 @@ const AuthModal: React.FC<AuthModalProps> = ({ mode, userType, onClose }) => {
 
     try {
       if (mode === 'login') {
-        console.log('Login attempt:', { email: formData.email, userType });
         await login(formData.email, formData.password, userType);
       } else {
         if (formData.password !== formData.confirmPassword) {
           throw new Error('Passwords do not match');
         }
-        console.log('Register attempt:', { 
-          email: formData.email, 
-          userType, 
-          name: formData.name,
-          passwordLength: formData.password.length 
-        });
         await register(formData.email, formData.password, userType, formData.name);
       }
       onClose();
@@ -53,7 +46,6 @@ const AuthModal: React.FC<AuthModalProps> = ({ mode, userType, onClose }) => {
       const redirectPath = userType === 'patient' ? '/patient' : '/doctor';
       navigate(redirectPath);
     } catch (err: any) {
-      console.error('Auth error:', err);
       const status = err.response?.status;
       if (err.isAxiosError && (!status || status >= 500)) {
         setError('The demo server could not complete your request. Check your connection and try again.');
