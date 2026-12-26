@@ -62,7 +62,7 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    console.error('Authentication error:', error);
+    console.error('Authentication middleware failed');
     res.status(500).json({ 
       error: 'Authentication failed', 
       message: 'Internal server error' 

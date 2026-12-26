@@ -1,12 +1,22 @@
 // Enhanced error handling middleware
 const errorHandler = (err, req, res, next) => {
-  console.error('Error occurred:', {
-    message: err.message,
-    stack: err.stack,
-    url: req.url,
-    method: req.method,
-    timestamp: new Date().toISOString()
-  });
+  // Authentication errors may carry request credentials or database details in
+  // their message/stack. Keep those values out of server logs.
+  const isAuthRequest = /^\/api\/auth(?:[/?]|$)/i.test(req.originalUrl || req.url || '');
+  if (isAuthRequest) {
+    console.error('Authentication request failed', {
+      method: req.method,
+      timestamp: new Date().toISOString()
+    });
+  } else {
+    console.error('Error occurred:', {
+      message: err.message,
+      stack: err.stack,
+      url: req.url,
+      method: req.method,
+      timestamp: new Date().toISOString()
+    });
+  }
 
   // Default error
   let error = {

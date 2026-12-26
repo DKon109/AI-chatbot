@@ -64,10 +64,7 @@ class ApiService {
       userType,
       name,
     };
-    console.log('API Register request:', requestData);
-    
     const response: AxiosResponse<AuthResponse> = await this.api.post('/auth/register', requestData);
-    console.log('API Register response:', response.data);
     return response.data;
   }
 
